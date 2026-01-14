@@ -1,0 +1,433 @@
+ <!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Innovation Club | Learn • Build • Innovate</title>
+  <link rel="stylesheet" href="index.css">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            primary: '#4361ee',
+            secondary: '#3f37c9',
+            accent: '#4895ef',
+          },
+          animation: {
+            'gradient': 'gradient 15s ease infinite',
+            'typing': 'typing 3.5s steps(40, end), blink 0.75s step-end infinite',
+            'scroll': 'scroll 30s linear infinite',
+          },
+          keyframes: {
+            gradient: {
+              '0%, 100%': { backgroundPosition: '0% 50%' },
+              '50%': { backgroundPosition: '100% 50%' },
+            },
+            typing: {
+              'from': { width: '0' },
+              'to': { width: '100%' },
+            },
+            blink: {
+              'from, to': { borderColor: 'transparent' },
+              '50%': { borderColor: '#4361ee' },
+            },
+            scroll: {
+              '0%': { transform: 'translateX(0)' },
+              '100%': { transform: 'translateX(-50%)' },
+            },
+          },
+        },
+      },
+    }
+  </script>
+
+  <!-- Alpine.js for reactivity -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    .gradient-hero {
+      background: linear-gradient(135deg, #4361ee, #3f37c9, #4895ef, #7209b7);
+      background-size: 400% 400%;
+      animation: gradient 20s ease infinite;
+    }
+
+    .typing {
+      overflow: hidden;
+      border-right: .15em solid white;
+      white-space: nowrap;
+      width: 0;
+      animation: typing 3.5s steps(40, end) forwards, blink 0.75s step-end infinite;
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .card-flip {
+      perspective: 1000px;
+    }
+    .card-inner {
+      transition: transform 0.8s;
+      transform-style: preserve-3d;
+    }
+    .card-flip:hover .card-inner {
+      transform: rotateY(180deg);
+    }
+    .card-front, .card-back {
+      backface-visibility: hidden;
+    }
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(60px);
+      transition: all 1.2s ease;
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 transition-all duration-500"
+      x-data="appData()"
+      x-init="initApp()">
+
+  <!-- Dark Mode Toggle -->
+  <button @click="darkMode = !darkMode; localStorage.setItem('darkMode', darkMode)"
+          class="fixed top-6 right-6 z-50 p-4 bg-white/80 dark:bg-gray-800/80 backdrop-blur rounded-full shadow-2xl hover:scale-110 transition">
+    <i class="fas fa-moon text-xl" x-show="!darkMode"></i>
+    <i class="fas fa-sun text-xl" x-show="darkMode"></i>
+  </button>
+
+
+  <!-- Navbar -->
+  <nav class="fixed top-0 w-full bg-white/80 dark:bg-gray-900/80 backdrop-blur-lg z-40 border-b border-gray-200 dark:border-gray-800">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center text-white font-bold text-xl">IC</div>
+        <h1 class="text-2xl font-bold">Innovation Club</h1>
+      </div>
+      <ul class="hidden md:flex gap-10 text-lg font-medium">
+        <li><a href="#home" class="hover:text-primary transition">Home</a></li>
+        <li><a href="#about" class="hover:text-primary transition">About</a></li>
+        <li><a href="#team" class="hover:text-primary transition">Team</a></li>
+        <li><a href="eventhead\eventpage\eventpage.html" class="hover:text-primary transition">Events</a></li>
+        <li><a href="#projects" class="hover:text-primary transition">Projects</a></li>
+        <li><a href="#resources" class="hover:text-primary transition">Resources</a></li>
+        <li><a href="#join" class="hover:text-primary transition">Join</a></li>
+        <li><a href="#contact" class="hover:text-primary transition">Contact</a></li>  
+        <li><a href="login/login.html" class="hover:text-primary transition">Login</a></li>
+      </ul>
+      <button @click="mobileMenu = !mobileMenu" class="md:hidden text-2xl">
+        <i x-show="!mobileMenu" class="fas fa-bars"></i>
+        <i x-show="mobileMenu" class="fas fa-times"></i>
+      </button>
+    </div>
+    <div x-show="mobileMenu" x-transition class="md:hidden bg-white/95 dark:bg-gray-900/95 backdrop-blur">
+      <ul class="py-6 space-y-4 text-center text-lg">
+        <li><a href="#home" @click="mobileMenu=false">Home</a></li>
+        <li><a href="#about" @click="mobileMenu=false">About</a></li>
+        <li><a href="#team" @click="mobileMenu=false">Team</a></li>
+        <li><a href="eventhead\eventpage\eventpage.html" @click="mobileMenu=false">Events</a></li>
+        <li><a href="#join" @click="mobileMenu=false">Join</a></li>
+        <li><a href="#projects" @click="mobileMenu=false">Projects</a></li>
+        <li><a href="#resources" @click="mobileMenu=false">Resources</a></li>
+        <li><a href="#contact" @click="mobileMenu=false">Contact</a></li>
+        <li><a href="login/login.html" @click="mobileMenu=false">Login</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section id="home" class="relative min-h-screen flex items-center overflow-hidden reveal">
+    <div class="absolute inset-0 gradient-hero"></div>
+
+    <!-- Event Poster Carousel -->
+    <div x-data="carousel()" class="absolute inset-0">
+      <div @mouseover="paused = true" @mouseleave="paused = false" class="relative h-full">
+        <template x-for="(event, index) in events" :key="index">
+          <div x-show="currentSlide === index"
+               x-transition:enter="transition ease-out duration-1000"
+               x-transition:enter-start="opacity-0 scale-90"
+               x-transition:enter-end="opacity-100 scale-100"
+               class="absolute inset-0 flex flex-col items-center justify-center text-center text-white">
+            <img :src="'https://www.sih.gov.in/img1/slider/sih2025-slider-banner-PM-Banner2.png'" alt="Event Poster" class="max-w-4xl max-h-full object-contain rounded-3xl shadow-3xl">
+            <div class="absolute bottom-20">
+              <h2 class="text-5xl font-bold mb-3" x-text="event.title"></h2>
+              <p class="text-2xl mb-2" x-text="event.date"></p>
+              <p class="text-3xl font-bold mb-6" x-text="countdown(event.date)"></p>
+              <a :href="'event registration page/eventregistratin.html'" class="px-12 py-4 bg-white text-primary font-bold text-xl rounded-full hover:scale-110 transition shadow-2xl">RSVP Now</a>
+            </div>
+          </div>
+        </template>
+        <!-- Dots -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-4">
+          <template x-for="(event, i) in events">
+            <button @click="currentSlide = i"
+                    :class="currentSlide === i ? 'bg-white' : 'bg-white/50'"
+                    class="w-4 h-4 rounded-full transition"></button>
+          </template>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero Content -->
+    <div class="relative z-10 max-w-7xl mx-auto px-6 text-center text-white">
+      <h1 class="text-6xl md:text-8xl font-bold mb-6">Innovation Club</h1>
+      <p class="text-3xl md:text-4xl typing inline-block">Learn • Build • Innovate</p>
+      <p class="text-xl md:text-2xl mt-8 mb-12 opacity-90">
+        Welcome! You're viewing from <span class="font-bold personalized-city">detecting location...</span>.<br>
+        Join exciting tech events happening near you!
+      </p>
+      <div class="flex flex-col sm:flex-row gap-8 justify-center mb-16">
+        <a href="event registration page/eventregistratin.html" class="px-12 py-5 bg-white text-primary font-bold text-xl rounded-full hover:scale-105 transition shadow-2xl">register in event</a>
+        <a href="#events" class="px-12 py-5 border-4 border-white font-bold text-xl rounded-full hover:bg-white hover:text-primary transition">View Events</a>
+      </div>
+
+      <!-- Live Stats -->
+      <div class="grid grid-cols-3 max-w-4xl mx-auto gap-12">
+        <div class="glass rounded-3xl py-10 px-12">
+          <h3 class="text-6xl font-bold" x-text="stats.members + '+'"></h3>
+          <p class="text-2xl mt-3 opacity-90">Members</p>
+        </div>
+        <div class="glass rounded-3xl py-10 px-12">
+          <h3 class="text-6xl font-bold" x-text="stats.events + '+'"></h3>
+          <p class="text-2xl mt-3 opacity-90">Events Held</p>
+        </div>
+        <div class="glass rounded-3xl py-10 px-12">
+          <h3 class="text-6xl font-bold" x-text="stats.projects + '+'"></h3>
+          <p class="text-2xl mt-3 opacity-90">Projects</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonial Scroller -->
+  <section class="py-24 bg-white dark:bg-gray-900 reveal">
+    <div class="max-w-7xl mx-auto px-6">
+      <h2 class="text-5xl font-bold text-center mb-16">What Our Members Say</h2>
+      <div class="overflow-hidden">
+        <div class="flex animate-scroll gap-12">
+          <template x-for="i in 2">
+            <template x-for="testimonial in testimonials">
+              <div class="min-w-[400px] bg-gradient-to-br from-primary/10 to-accent/10 p-8 rounded-3xl shadow-xl">
+                <p class="text-lg italic mb-6" x-text="testimonial.quote"></p>
+                <div class="flex items-center gap-4">
+                  <img :src="testimonial.photo" class="w-16 h-16 rounded-full object-cover">
+                  <div>
+                    <p class="font-bold" x-text="testimonial.name"></p>
+                    <a :href="testimonial.linkedin" class="text-primary text-sm">LinkedIn →</a>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </template>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About, Team, Events, etc. (Brief placeholders with premium style) -->
+  <section id="about" class="py-32 bg-gray-100 dark:bg-gray-800 reveal">
+    <div class="max-w-7xl mx-auto px-6 text-center">
+      <h2 class="text-5xl font-bold mb-12">About Us</h2>
+      <p class="text-xl max-w-4xl mx-auto leading-relaxed">We are a student-led community dedicated to fostering innovation through hands-on learning, cutting-edge projects, and collaborative events. Founded in 2025, guided by faculty mentors, and powered by passion.</p>
+    </div>
+  </section>
+
+  <section id="team" class="py-32 reveal">
+    <div class="max-w-7xl mx-auto px-6">
+      <h2 class="text-5xl font-bold text-center mb-16">CORE CLUM MEMBERS </h2>
+      <div class="grid md:grid-cols-4 gap-10">
+        <template x-for="member in team">
+          <div class="card-flip">
+            <div class="card-inner">
+              <div class="card-front bg-white dark:bg-gray-900 rounded-3xl shadow-2xl overflow-hidden">
+                <img :src="member.photo" class="w-full h-80 object-cover">
+                <div class="p-6">
+                  <h4 class="text-2xl font-bold" x-text="member.name"></h4>
+                  <p class="text-primary font-semibold" x-text="member.role"></p>
+                  <p class="text-sm text-gray-500" x-text="member.year + ' Year'"></p>
+                </div>
+              </div>
+              <div class="card-back bg-gradient-to-br from-primary to-accent text-white rounded-3xl shadow-2xl p-8 absolute inset-0">
+                <p class="text-lg" x-text="member.bio"></p>
+                <div class="flex justify-center gap-6 mt-8 text-3xl">
+                  <a :href="member.linkedin"><i class="fab fa-linkedin"></i></a>
+                  <a :href="member.github"><i class="fab fa-github"></i></a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+  </section>
+
+  <!-- Add more sections similarly: Events, Projects, Resources, Join, Contact -->
+    <section id="faculty" class="py-32 reveal">
+    <div class="max-w-7xl mx-auto px-6">
+      <h2 class="text-5xl font-bold text-center mb-16">faculty mentor</h2>
+      <div class="grid md:grid-cols-4 gap-10">
+        <template x-for="member in faculty">
+          <div class="card-flip">
+            <div class="card-inner">
+              <div class="card-front bg-white dark:bg-gray-900 rounded-3xl shadow-2xl overflow-hidden">
+                <img :src="member.photo" class="w-full h-80 object-cover">
+                <div class="p-6">
+                  <h4 class="text-2xl font-bold" x-text="member.name"></h4>
+                  <p class="text-primary font-semibold" x-text="member.role"></p>
+                  <p class="text-sm text-gray-500" x-text="member.year + ' Year'"></p>
+                </div>
+              </div>
+              <div class="card-back bg-gradient-to-br from-primary to-accent text-white rounded-3xl shadow-2xl p-8 absolute inset-0">
+                <p class="text-lg" x-text="member.bio"></p>
+                <div class="flex justify-center gap-6 mt-8 text-3xl">
+                  <a :href="member.linkedin"><i class="fab fa-linkedin"></i></a>
+                  <a :href="member.github"><i class="fab fa-github"></i></a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+  </section>
+ <section id="contact" class="py-32 bg-gray-100 dark:bg-gray-800 reveal">
+    <div class="max-w-7xl mx-auto px-6 text-center">
+      <h2 class="text-5xl font-bold mb-12">Contact Us</h2>
+      <p class="text-xl max-w-4xl mx-auto leading-relaxed">Have questions or want to collaborate? Reach out to us at <a href="mailto:innovationclub@example.com" class="text-primary font-semibold">innovationclub@example.com</a></p>
+    </div>
+  </section>    
+
+
+  <!-- Footer -->
+  <footer class="bg-gray-900 text-white py-16">
+    <div class="max-w-7xl mx-auto px-6 text-center">
+      <h2 class="text-4xl font-bold mb-8">Innovation Club</h2>
+      <div class="flex justify-center gap-12 text-4xl mb-10">
+        <a href="#" class="hover:text-primary transition"><i class="fab fa-instagram"></i></a>
+        <a href="#" class="hover:text-primary transition"><i class="fab fa-linkedin"></i></a>
+        <a href="#" class="hover:text-primary transition"><i class="fab fa-github"></i></a>
+        <a href="#" class="hover:text-primary transition"><i class="fab fa-discord"></i></a>
+      </div>
+      <p>&copy; 2026 Innovation Club. Made with passion by the Tech Team ❤️</p>
+    </div>
+  </footer>
+
+  <script>
+    function appData() {
+      return {
+        darkMode: localStorage.getItem('darkMode') === 'true' || false,
+        mobileMenu: false,
+        stats: { members: 0, events: 0, projects: 0 },
+        events: [
+          { title: "AI Revolution Workshop", date: "2026-01-15", poster: "https://via.placeholder.com/1200x800/4361ee/ffffff?text=AI+Workshop+2026", register: "#" },
+          { title: "National Hackathon", date: "2026-02-10", poster: "https://via.placeholder.com/1200x800/3f37c9/ffffff?text=Hackathon+2026", register: "#" },
+          { title: "Web3 Bootcamp", date: "2026-01-25", poster: "https://via.placeholder.com/1200x800/4895ef/ffffff?text=Web3+Bootcamp", register: "#" },
+        ],
+        testimonials: [
+          { quote: "Best tech community on campus!", name: "Rahul Sharma", photo: "https://via.placeholder.com/100", linkedin: "#" },
+          { quote: "Learned so much from workshops.", name: "Priya Singh", photo: "https://via.placeholder.com/100", linkedin: "#" },
+          { quote: "Amazing projects and mentors!", name: "Arjun Patel", photo: "https://via.placeholder.com/100", linkedin: "#" },
+        ],
+      
+        team: [
+          { name: "Harshvardhan Tiwari", role: "President", year: "1st", photo: "https://via.placeholder.com/400", bio: "Leading innovation initiatives...", linkedin: "#", github: "#" },
+          { name: "NIKHUMBANAND MISHRA", role: "Vice President", year: "1st", photo: "https://via.placeholder.com/400", bio: "Event management expert...", linkedin: "#", github: "#" },
+            { name: "DHAIRYA DWIVEDI", role: "TREASURER", year: "1st", photo: "https://via.placeholder.com/400", bio: "Passionate about coding...", linkedin: "#", github: "#" },
+            { name: "JAY AND VEDANT ", role: "TECHNICAL TEAM", year: "1st", photo: "https://via.placeholder.com/400", bio: "Spreading the word...", linkedin: "#", github: "#" },
+            { name: "TUSHAR SAVITA ", role: "EVENT COORDINATOR", year: "1st", photo: "https://via.placeholder.com/400", bio: "Loves to build projects...", linkedin: "#", github: "#" },
+            { name: "PAYAL SONWANI", role: "SOCIAL MEDIA ,PR", year: "1st", photo: "https://via.placeholder.com/400", bio: "Avid learner and coder...", linkedin: "#", github: "#" },
+            { name: "AMIT", role: "DESIGNER ,VIDEOEDITOR", year: "1st", photo: "https://via.placeholder.com/400", bio: "Tech enthusiast...", linkedin: "#", github: "#" },   
+            { name: "KARTIKEY", role: "SECRETARY", year: "1st", photo: "https://via.placeholder.com/400", bio: "Creative writer...", linkedin: "#", github: "#" },
+           ],
+            faculty: [
+            { name: "Dr. LALIT NARAYAN DWIVEDI", role: "Faculty advisor", post: "Professor", photo: "https://via.placeholder.com/400", bio: "Expert in AI and Machine Learning...", linkedin: "#", github: "#" },
+            { name: "Prof. OMNATH DWIVEDI", role: "Faculty advisor", post: "Associate Professor", photo: "https://via.placeholder.com/400", bio: "Specializes in Web Development...", linkedin: "#", github: "#" },
+          ],
+          events: [
+          { title: "AI Revolution Workshop", date: "2026-01-15", poster: "https://via.placeholder.com/1200x800/4361ee/ffffff?text=AI+Workshop+2026", register: "#" },
+          { title: "National Hackathon", date: "2026-02-10", poster: "https://via.placeholder.com/1200x800/3f37c9/ffffff?text=Hackathon+2026", register: "#" },
+          { title: "Web3 Bootcamp", date: "2026-01-25", poster: "https://via.placeholder.com/1200x800/4895ef/ffffff?text=Web3+Bootcamp", register: "#" },
+        ],
+     
+      
+        initApp() {
+          // Dark mode
+          if (this.darkMode) document.documentElement.classList.add('dark');
+          // Animated counters
+          setTimeout(() => {
+            this.stats.members = 178;
+            this.stats.events = 62;
+            this.stats.projects = 38;
+          }, 800);
+          // Geolocation
+          if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(async pos => {
+              const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=\( {pos.coords.latitude}&lon= \){pos.coords.longitude}&format=json`);
+              const data = await res.json();
+              document.querySelectorAll('.personalized-city').forEach(el => {
+                el.textContent = data.address.city || data.address.town || 'your city';
+              });
+            });
+          }
+        }
+      }
+    }
+
+    function carousel() {
+      return {
+        currentSlide: 0,
+        paused: false,
+        init() {
+          setInterval(() => {
+            if (!this.paused) {
+              this.currentSlide = (this.currentSlide + 1) % this.$root.events.length;
+            }
+          }, 5000);
+        },
+        countdown(dateStr) {
+          const target = new Date(dateStr).getTime();
+          const now = new Date().getTime();
+          const diff = target - now;
+          if (diff <= 0) return "Event Live!";
+          const days = Math.floor(diff / (1000*60*60*24));
+          const hours = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+          const mins = Math.floor((diff % (1000*60*60)) / (1000*60));
+          return `${days}d ${hours}h ${mins}m`;
+        }
+      }
+    }
+  
+
+    // Scroll Reveal
+    document.addEventListener('DOMContentLoaded', () => {
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) entry.target.classList.add('active');
+        });
+      }, { threshold: 0.1 });
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    });
+  </script>
+  <script src="index.js"></script>
+</body>
+</html>
